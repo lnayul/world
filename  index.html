@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY TASTE DNA 🧬</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #080914;
+  --card: rgba(255,255,255,0.08);
+  --line: rgba(255,255,255,0.15);
+  --text: #ffffff;
+  --sub: #a8abc0;
+  --pink: #ff4ecd;
+  --blue: #4de8ff;
+  --purple: #8d5cff;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard", "Malgun Gothic", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,78,205,.18), transparent 28%),
+    radial-gradient(circle at 85% 25%, rgba(77,232,255,.15), transparent 28%),
+    radial-gradient(circle at 50% 90%, rgba(141,92,255,.16), transparent 30%),
+    var(--bg);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.container {
+  width: min(1000px, 92%);
+  margin: auto;
+  padding: 45px 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* 시작 화면 */
+
+.start-screen {
+  min-height: 90vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.start-box {
+  max-width: 760px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  color: var(--blue);
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: clamp(55px, 10vw, 105px);
+  margin-bottom: 5px;
+  animation: float 3s ease-in-out infinite;
+}
+
+h1 {
+  font-size: clamp(40px, 7vw, 75px);
+  margin: 0;
+  letter-spacing: -4px;
+}
+
+.gradient {
+  background: linear-gradient(90deg, var(--pink), var(--blue));
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.start-description {
+  color: var(--sub);
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 25px auto 35px;
+}
+
+.start-button,
+.restart-button {
+  border: 0;
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 17px 35px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #ff38c8, #745cff);
+  box-shadow: 0 0 35px rgba(255,78,205,.3);
+  transition: .25s;
+}
+
+.start-button:hover,
+.restart-button:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 0 50px rgba(255,78,205,.5);
+}
+
+/* 게임 */
+
+#gameScreen {
+  display: none;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.small-logo {
+  font-weight: 900;
+  font-size: 19px;
+}
+
+.round {
+  color: var(--blue);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.progress {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,.08);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 45px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--pink), var(--blue));
+  transition: .5s;
+  box-shadow: 0 0 15px var(--pink);
+}
+
+.question {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.question .mini {
+  color: var(--sub);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.question h2 {
+  margin: 10px 0;
+  font-size: clamp(27px, 5vw, 42px);
+}
+
+.question p {
+  color: var(--sub);
+}
+
+.match {
+  display: grid;
+  grid-template-columns: 1fr 100px 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.food-card {
+  position: relative;
+  height: 390px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.11),
+    rgba(255,255,255,.035)
+  );
+  backdrop-filter: blur(15px);
+  cursor: pointer;
+  color: white;
+  transition: .35s;
+  overflow: hidden;
+}
+
+.food-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--glow);
+  filter: blur(65px);
+  opacity: .22;
+  top: -70px;
+  left: -50px;
+}
+
+.food-card:hover {
+  transform: translateY(-12px) scale(1.025);
+  border-color: rgba(255,255,255,.4);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+.food-card.selected {
+  transform: scale(1.04);
+  border-color: var(--blue);
+  box-shadow:
+    0 0 0 3px rgba(77,232,255,.15),
+    0 0 50px rgba(77,232,255,.35);
+}
+
+.food-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.food-emoji {
+  font-size: 105px;
+  filter: drop-shadow(0 15px 20px rgba(0,0,0,.25));
+  transition: .3s;
+}
+
+.food-card:hover .food-emoji {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+.food-name {
+  font-size: 28px;
+  font-weight: 900;
+  margin-top: 22px;
+}
+
+.food-tags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 13px;
+}
+
+.tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.vs {
+  text-align: center;
+  font-weight: 1000;
+  font-size: 24px;
+  color: #fff;
+  text-shadow: 0 0 20px var(--pink);
+}
+
+/* 결과 */
+
+#resultScreen {
+  display: none;
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.result-header .emoji {
+  font-size: 70px;
+}
+
+.result-header h2 {
+  font-size: clamp(35px, 6vw, 55px);
+  margin: 10px 0;
+}
+
+.result-header p {
+  color: var(--sub);
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 20px;
+}
+
+.result-card {
+  background: rgba(255,255,255,.065);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 28px;
+  backdrop-filter: blur(15px);
+}
+
+.winner-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.winner-big {
+  font-size: 125px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.winner-title {
+  color: var(--sub);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.winner-name {
+  font-size: 34px;
+  font-weight: 1000;
+  margin-top: 8px;
+}
+
+.type-box {
+  margin-top: 25px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(255,78,205,.12),
+    rgba(77,232,255,.12)
+  );
+}
+
+.type-name {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--blue);
+}
+
+/* 능력치 */
+
+.stats-title {
+  margin: 0 0 25px;
+  font-size: 23px;
+}
+
+.stat {
+  margin: 18px 0;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.stat-name {
+  color: #ddd;
+}
+
+.stat-value {
+  color: var(--blue);
+  font-weight: 900;
+}
+
+.stat-bar {
+  height: 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.08);
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--pink), var(--blue));
+  box-shadow: 0 0 12px rgba(77,232,255,.4);
+  transition: width 1.3s cubic-bezier(.2,.8,.2,1);
+}
+
+/* 분석 */
+
+.analysis {
+  grid-column: 1 / -1;
+}
+
+.analysis-text {
+  color: #d8d9e3;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.highlight {
+  color: var(--pink);
+  font-weight: 900;
+}
+
+/* DNA */
+
+.dna {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.dna-visual {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 15px;
+}
+
+.dna-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.dna-row span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: block;
+}
+
+.dna-line {
+  width: 75px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--pink), var(--blue));
+  border-radius: 10px;
+}
+
+/* 다시하기 */
+
+.restart-area {
+  text-align: center;
+  margin-top: 30px;
+}
+
+/* 애니메이션 */
+
+@keyframes float {
+  0%,100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade {
+  animation: fadeUp .5s ease;
+}
+
+/* 반응형 */
+
+@media (max-width: 700px) {
+
+  .container {
+    padding: 25px 0;
+  }
+
+  .match {
+    grid-template-columns: 1fr;
+  }
+
+  .vs {
+    margin: -5px 0;
+  }
+
+  .food-card {
+    height: 260px;
+  }
+
+  .food-emoji {
+    font-size: 75px;
+  }
+
+  .food-name {
+    font-size: 23px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis {
+    grid-column: auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- 시작 -->
+  <section class="start-screen" id="startScreen">
+    <div class="start-box">
+
+      <div class="badge">PERSONALITY × FOOD × AI HTML</div>
+
+      <div class="logo">🧬</div>
+
+      <h1>
+        MY <span class="gradient">TASTE DNA</span>
+      </h1>
+
+      <p class="start-description">
+        단순한 이상형 월드컵이 아닙니다.<br>
+        당신의 선택을 분석해서<br>
+        <strong>숨겨진 취향 DNA</strong>를 찾아드립니다.
+      </p>
+
+      <button class="start-button" onclick="startGame()">
+        내 취향 분석 시작하기 →
+      </button>
+
+    </div>
+  </section>
+
+
+  <!-- 게임 -->
+  <section id="gameScreen">
+
+    <div class="top">
+      <div class="small-logo">🧬 MY TASTE DNA</div>
+      <div class="round" id="roundText">ROUND 16</div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question">
+      <div class="mini">CHOOSE ONE</div>
+      <h2>당신의 본능이 끌리는 쪽은?</h2>
+      <p>선택할수록 당신의 취향 DNA가 만들어집니다.</p>
+    </div>
+
+    <div class="match">
+
+      <button class="food-card" id="card1" onclick="choose(0)">
+        <div class="food-content">
+          <div class="food-emoji" id="emoji1">🍫</div>
+          <div class="food-name" id="name1">초콜릿</div>
+          <div class="food-tags" id="tags1"></div>
+        </div>
+      </button>
+
+      <div class="vs">VS</div>
+
+      <button class="food-card" id="card2" onclick="choose(1)">
+        <div class="food-content">
+          <div class="food-emoji" id="emoji2">🍦</div>
+          <div class="food-name" id="name2">아이스크림</div>
+          <div class="food-tags" id="tags2"></div>
+        </div>
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- 결과 -->
+  <section id="resultScreen">
+
+    <div class="result-header">
+      <div class="emoji">🧬</div>
+      <h2>YOUR <span class="gradient">TASTE DNA</span></h2>
+      <p>모든 선택을 분석했습니다.</p>
+    </div>
+
+
+    <div class="result-grid">
+
+      <div class="result-card winner-card">
+
+        <div class="winner-title">YOUR #1 FAVORITE</div>
+
+        <div class="winner-big" id="winnerEmoji">🍫</div>
+
+        <div class="winner-name" id="winnerName">
+          초콜릿
+        </div>
+
+        <div class="type-box">
+          <div class="winner-title">YOUR TYPE</div>
+          <div class="type-name" id="typeName">
+            달콤한 행복 추구형
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="result-card">
+
+        <h3 class="stats-title">📊 취향 DNA 분석</h3>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">🍬 달콤함</span>
+            <span class="stat-value" id="sweetValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="sweetBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">🧂 짭짤함</span>
+            <span class="stat-value" id="saltyValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="saltyBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">🌶️ 자극성</span>
+            <span class="stat-value" id="spicyValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="spicyBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">❄️ 시원함</span>
+            <span class="stat-value" id="coolValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="coolBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">🥨 바삭함</span>
+            <span class="stat-value" id="crunchValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="crunchBar"></div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-name">☁️ 부드러움</span>
+            <span class="stat-value" id="softValue">0%</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-fill" id="softBar"></div>
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="result-card analysis">
+
+        <h3 class="stats-title">🔍 AI 취향 분석 리포트</h3>
+
+        <p class="analysis-text" id="analysisText"></p>
+
+        <div class="dna">
+          <div class="winner-title">YOUR DNA CODE</div>
+
+          <div class="dna-visual">
+
+            <div class="dna-row">
+              <span></span>
+              <div class="dna-line"></div>
+              <span></span>
+            </div>
+
+            <div class="dna-row">
+              <span></span>
+              <div class="dna-line"></div>
+              <span></span>
+            </div>
+
+            <div class="dna-row">
+              <span></span>
+              <div class="dna-line"></div>
+              <span></span>
+            </div>
+
+            <div class="dna-row">
+              <span></span>
+              <div class="dna-line"></div>
+              <span></span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="restart-area">
+      <button class="restart-button" onclick="restart()">
+        🔄 다시 분석하기
+      </button>
+    </div>
+
+  </section>
+
+</div>
+
+
+<script>
+
+/* =========================
+   음식 데이터
+========================= */
+
+const foods = [
+
+  {
+    name:"초콜릿",
+    emoji:"🍫",
+    tags:["달콤","부드러움"],
+    stats:{sweet:95,salty:10,spicy:0,cool:20,crunch:20,soft:90}
+  },
+
+  {
+    name:"아이스크림",
+    emoji:"🍦",
+    tags:["달콤","시원"],
+    stats:{sweet:90,salty:5,spicy:0,cool:100,crunch:10,soft:90}
+  },
+
+  {
+    name:"떡볶이",
+    emoji:"🌶️",
+    tags:["매콤","자극적"],
+    stats:{sweet:45,salty:75,spicy:100,cool:0,crunch:10,soft:70}
+  },
+
+  {
+    name:"붕어빵",
+    emoji:"🐟",
+    tags:["따뜻","달콤"],
+    stats:{sweet:75,salty:10,spicy:0,cool:0,crunch:35,soft:85}
+  },
+
+  {
+    name:"치킨",
+    emoji:"🍗",
+    tags:["짭짤","바삭"],
+    stats:{sweet:15,salty:85,spicy:45,cool:0,crunch:100,soft:30}
+  },
+
+  {
+    name:"감자칩",
+    emoji:"🥔",
+    tags:["짭짤","바삭"],
+    stats:{sweet:10,salty:100,spicy:25,cool:0,crunch:100,soft:5}
+  },
+
+  {
+    name:"도넛",
+    emoji:"🍩",
+    tags:["달콤","폭신"],
+    stats:{sweet:90,salty:10,spicy:0,cool:10,crunch:25,soft:90}
+  },
+
+  {
+    name:"팝콘",
+    emoji:"🍿",
+    tags:["짭짤","바삭"],
+    stats:{sweet:30,salty:75,spicy:10,cool:0,crunch:95,soft:10}
+  },
+
+  {
+    name:"마카롱",
+    emoji:"🧁",
+    tags:["달콤","쫀득"],
+    stats:{sweet:100,salty:5,spicy:0,cool:15,crunch:35,soft:85}
+  },
+
+  {
+    name:"와플",
+    emoji:"🧇",
+    tags:["달콤","바삭"],
+    stats:{sweet:75,salty:15,spicy:0,cool:10,crunch:70,soft:65}
+  },
+
+  {
+    name:"젤리",
+    emoji:"🍬",
+    tags:["달콤","쫀득"],
+    stats:{sweet:100,salty:0,spicy:0,cool:20,crunch:5,soft:95}
+  },
+
+  {
+    name:"호떡",
+    emoji:"🥞",
+    tags:["달콤","따뜻"],
+    stats:{sweet:85,salty:20,spicy:0,cool:0,crunch:20,soft:90}
+  },
+
+  {
+    name:"핫도그",
+    emoji:"🌭",
+    tags:["짭짤","자극적"],
+    stats:{sweet:20,salty:85,spicy:45,cool:0,crunch:65,soft:45}
+  },
+
+  {
+    name:"케이크",
+    emoji:"🍰",
+    tags:["달콤","부드러움"],
+    stats:{sweet:95,salty:5,spicy:0,cool:15,crunch:10,soft:100}
+  },
+
+  {
+    name:"에그타르트",
+    emoji:"🥧",
+    tags:["달콤","부드러움"],
+    stats:{sweet:80,salty:15,spicy:0,cool:10,crunch:45,soft:85}
+  },
+
+  {
+    name:"사탕",
+    emoji:"🍭",
+    tags:["극강의 단맛"],
+    stats:{sweet:100,salty:0,spicy:0,cool:15,crunch:20,soft:50}
+  }
+
+];
+
+
+/* =========================
+   변수
+========================= */
+
+let currentRound = [];
+let nextRound = [];
+let index = 0;
+let round = 16;
+
+let scores = {
+  sweet:0,
+  salty:0,
+  spicy:0,
+  cool:0,
+  crunch:0,
+  soft:0
+};
+
+let selections = [];
+
+
+/* =========================
+   시작
+========================= */
+
+function startGame(){
+
+  document.getElementById("startScreen").style.display="none";
+  document.getElementById("resultScreen").style.display="none";
+  document.getElementById("gameScreen").style.display="block";
+
+  currentRound=[...foods];
+  nextRound=[];
+  index=0;
+  round=16;
+
+  scores={
+    sweet:0,
+    salty:0,
+    spicy:0,
+    cool:0,
+    crunch:0,
+    soft:0
+  };
+
+  selections=[];
+
+  showMatch();
+}
+
+
+/* =========================
+   대결 표시
+========================= */
+
+function showMatch(){
+
+  const a=currentRound[index];
+  const b=currentRound[index+1];
+
+  document.getElementById("emoji1").textContent=a.emoji;
+  document.getElementById("name1").textContent=a.name;
+
+  document.getElementById("emoji2").textContent=b.emoji;
+  document.getElementById("name2").textContent=b.name;
+
+  document.getElementById("tags1").innerHTML=
+    a.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+
+  document.getElementById("tags2").innerHTML=
+    b.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+
+  document.getElementById("card1").style.setProperty("--glow","#ff4ecd");
+  document.getElementById("card2").style.setProperty("--glow","#4de8ff");
+
+  document.getElementById("roundText").textContent=
+    "ROUND "+round;
+
+  const completed=index/currentRound.length*100;
+
+  document.getElementById("progressBar").style.width=
+    completed+"%";
+
+}
+
+
+/* =========================
+   선택
+========================= */
+
+function choose(choice){
+
+  const winner=currentRound[index+choice];
+
+  const card=choice===0
+    ? document.getElementById("card1")
+    : document.getElementById("card2");
+
+  card.classList.add("selected");
+
+  // 취향 데이터 누적
+  Object.keys(scores).forEach(key=>{
+    scores[key]+=winner.stats[key];
+  });
+
+  selections.push(winner);
+
+  setTimeout(()=>{
+
+    nextRound.push(winner);
+    index+=2;
+
+    card.classList.remove("selected");
+
+    if(index>=currentRound.length){
+
+      if(nextRound.length===1){
+
+        showResult(nextRound[0]);
+        return;
+
+      }
+
+      currentRound=[...nextRound];
+      nextRound=[];
+      index=0;
+      round/=2;
+
+    }
+
+    showMatch();
+
+  },350);
+}
+
+
+/* =========================
+   결과 계산
+========================= */
+
+function showResult(winner){
+
+  document.getElementById("gameScreen").style.display="none";
+  document.getElementById("resultScreen").style.display="block";
+
+  document.getElementById("winnerEmoji").textContent=
+    winner.emoji;
+
+  document.getElementById("winnerName").textContent=
+    winner.name;
+
+  const count=selections.length;
+
+  const finalScores={};
+
+  Object.keys(scores).forEach(key=>{
+    finalScores[key]=Math.round(scores[key]/count);
+  });
+
+  setStat("sweet",finalScores.sweet);
+  setStat("salty",finalScores.salty);
+  setStat("spicy",finalScores.spicy);
+  setStat("cool",finalScores.cool);
+  setStat("crunch",finalScores.crunch);
+  setStat("soft",finalScores.soft);
+
+  const type=getType(finalScores);
+
+  document.getElementById("typeName").textContent=
+    type.name;
+
+  document.getElementById("analysisText").innerHTML=
+    type.text(finalScores,winner);
+
+}
+
+
+/* =========================
+   통계 표시
+========================= */
+
+function setStat(name,value){
+
+  document.getElementById(name+"Value").textContent=
+    value+"%";
+
+  setTimeout(()=>{
+
+    document.getElementById(name+"Bar").style.width=
+      value+"%";
+
+  },200);
+}
+
+
+/* =========================
+   취향 유형 분석
+========================= */
+
+function getType(s){
+
+  if(s.spicy>=65){
+
+    return {
+      name:"🔥 자극 추구형",
+      text:(s,w)=>
+      `당신은 평범한 맛보다 <span class="highlight">강렬하고 확실한 맛</span>에 끌리는 사람입니다.
+      특히 자극성 점수가 <span class="highlight">${s.spicy}%</span>로 높게 나타났습니다.
+      새로운 음식을 고를 때도 익숙함보다는 "이거 맛있겠는데?"라는 호기심이 먼저 작동하는 편입니다.
+      오늘의 최종 선택은 <span class="highlight">${w.name}</span>!`
+    };
+
+  }
+
+  if(s.sweet>=70 && s.soft>=60){
+
+    return {
+      name:"🍰 달콤한 행복 추구형",
+      text:(s,w)=>
+      `당신의 취향 DNA에서 가장 강하게 나타난 특징은 <span class="highlight">달콤함과 부드러움</span>입니다.
+      달콤함 ${s.sweet}%, 부드러움 ${s.soft}%로 나타나 편안하고 포근한 맛을 선호하는 경향이 있습니다.
+      한마디로 말하면 "맛있는 건 행복이다!" 타입.
+      당신의 최종 선택은 <span class="highlight">${w.name}</span>입니다.`
+    };
+
+  }
+
+  if(s.salty>=65 && s.crunch>=65){
+
+    return {
+      name:"🥨 바삭한 현실주의자",
+      text:(s,w)=>
+      `당신은 <span class="highlight">짭짤함 + 바삭함</span> 조합을 사랑합니다.
+      특히 바삭함 점수가 ${s.crunch}%로 높습니다.
+      화려하게 꾸민 디저트보다는 한입 먹었을 때 확실한 식감과 맛이 느껴지는 음식을 선호하는 편입니다.
+      당신의 최종 선택은 <span class="highlight">${w.name}</span>!`
+    };
+
+  }
+
+  if(s.cool>=60){
+
+    return {
+      name:"❄️ 시원한 쿨 취향러",
+      text:(s,w)=>
+      `당신은 뜨겁고 무거운 맛보다 <span class="highlight">시원하고 가벼운 느낌</span>을 선호합니다.
+      시원함 점수가 ${s.cool}%로 높게 나타났습니다.
+      더운 날 가장 먼저 생각나는 간식을 선택할 가능성이 높은 타입입니다.
+      최종 우승자는 <span class="highlight">${w.name}</span>입니다.`
+    };
+
+  }
+
+  return {
+    name:"✨ 균형 잡힌 탐험가",
+    text:(s,w)=>
+    `당신의 취향은 한쪽에 치우치지 않고 여러 가지 맛을 고르게 받아들이는
+    <span class="highlight">균형형 취향</span>입니다.
+    새로운 음식을 발견하는 것을 좋아하고 상황에 따라 선택이 달라질 가능성이 높습니다.
+    그래서 최종 우승자 <span class="highlight">${w.name}</span>도 꽤 흥미로운 선택입니다!`
+  };
+
+}
+
+
+/* =========================
+   다시 시작
+========================= */
+
+function restart(){
+
+  document.getElementById("resultScreen").style.display="none";
+  document.getElementById("startScreen").style.display="flex";
+
+  // 결과 바 초기화
+  document.querySelectorAll(".stat-fill").forEach(bar=>{
+    bar.style.width="0";
+  });
+
+}
+
+</script>
+
+</body>
+</html>
